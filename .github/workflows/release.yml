@@ -1,116 +1,118 @@
-name: Release
+name: Publish
 
 on:
-  push:
-    tags:
-      - 'v*'
-  workflow_dispatch:
+  release:
+    types: [published, edited]
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  manifest:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
         with:
-          distribution: zulu
-          java-version: '17'
+          ref: main
 
-      - uses: gradle/actions/setup-gradle@v4
-
-      - name: Ensure SDK platform 35
-        run: |
-          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-          echo "SDK=$SDK"
-          ls "$SDK/platforms" || true
-          ls "$SDK/build-tools" || true
-          if [ ! -d "$SDK/platforms/android-35" ]; then
-            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" || true
-          fi
-
-      - name: Patch build config for CI
-        run: |
-          set -x
-          sed -i 's#mirrors.cloud.tencent.com/gradle/#services.gradle.org/distributions/#g' gradle/wrapper/gradle-wrapper.properties
-          sed -i '/seabuild/d' settings.gradle.kts
-          sed -i '/include(":benchmark")/d' settings.gradle.kts
-          chmod +x gradlew
-          cat gradle/wrapper/gradle-wrapper.properties
-          cat settings.gradle.kts
-
-      - name: Build debug APK
-        env:
-          GRADLE_OPTS: "-Dorg.gradle.internal.http.socketTimeout=180000 -Dorg.gradle.internal.http.connectionTimeout=180000"
-        run: |
-          set -o pipefail
-          ./gradlew assembleDebug --console=plain --no-daemon --stacktrace 2>&1 | tee build.log
-
-      - name: Save failure log to release
-        if: failure()
+      - name: Pull release metadata
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ -f build.log ]; then L=build.log; else echo "no build.log" > ci-error.log; L=ci-error.log; fi
-          TAG="ci-logs"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "CI 日志" --notes "自动上传的构建日志" --prerelease
-          gh release upload "$TAG" "$L" --clobber || true
+          set -eux
+          echo "TAG=${{ github.event.release.tag_name }}" >> "$GITHUB_ENV"
+          echo "PRERELEASE=${{ github.event.release.prerelease }}" >> "$GITHUB_ENV"
+          gh release view "${{ github.event.release.tag_name }}" --json body -q .body > body.txt
+          wc -c body.txt
 
-      - name: Name the APK and work out version
-        id: meta
+      - name: Download the uploaded APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -eux
-          VCODE=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts | head -1)
-          VNAME=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts | head -1)
-          if [[ "${GITHUB_REF_NAME}" == v* ]]; then
-            TAG="${GITHUB_REF_NAME}"
-            if [ "$TAG" != "v${VNAME}" ]; then
-              echo "::error::tag $TAG 与 versionName $VNAME 不一致，先把版本号改好再打 tag"
-              exit 1
-            fi
-          else
-            TAG="v${VNAME}"
-          fi
-          mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk "out/Seaside-${TAG}.apk"
-          SIZE=$(stat -c%s "out/Seaside-${TAG}.apk")
-          SHA=$(sha256sum "out/Seaside-${TAG}.apk" | cut -d' ' -f1)
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "version=$VNAME" >> "$GITHUB_OUTPUT"
-          echo "code=$VCODE" >> "$GITHUB_OUTPUT"
-          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
-          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          mkdir -p dl
+          gh release download "$TAG" --pattern '*.apk' --dir dl
+          ls -l dl
+          APK=$(ls dl/*.apk | head -1)
+          echo "APK=$APK" >> "$GITHUB_ENV"
+          echo "APKNAME=$(basename "$APK")" >> "$GITHUB_ENV"
+
+      - name: Read version out of the APK
+        run: |
+          set -eux
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          AAPT=$(ls "$SDK"/build-tools/*/aapt2 | sort -V | tail -1)
+          LINE=$("$AAPT" dump badging "$APK" | grep '^package:')
+          echo "$LINE"
+          VNAME=$(echo "$LINE" | grep -oP "versionName='\K[^']+")
+          VCODE=$(echo "$LINE" | grep -oP "versionCode='\K[0-9]+")
+          echo "VNAME=$VNAME" >> "$GITHUB_ENV"
+          echo "VCODE=$VCODE" >> "$GITHUB_ENV"
 
       - name: Write update.json
         run: |
-          TAG="${{ steps.meta.outputs.tag }}"
-          cat > out/update.json <<EOF
-          {
-            "versionCode": ${{ steps.meta.outputs.code }},
-            "versionName": "${{ steps.meta.outputs.version }}",
-            "url": "https://github.com/${{ github.repository }}/releases/download/${TAG}/Seaside-${TAG}.apk",
-            "notes": [
-              $(git log -1 --pretty=%s | sed 's/["\\]/\\&/g' | sed 's/^/"/;s/$/"/')
-            ],
-            "force": false,
-            "minVersionCode": 0,
-            "size": ${{ steps.meta.outputs.size }},
-            "sha256": "${{ steps.meta.outputs.sha }}"
-          }
-          EOF
-          cat out/update.json
+          set -eux
+          python3 - <<'PY'
+          import hashlib, json, os, re
 
-      - name: Publish release
+          body = open('body.txt', encoding='utf-8').read()
+          force = bool(re.search(r'\[force\]|强制', body))
+          m = re.search(r'\[min=(\d+)\]|最低版本\s*[:：]?\s*(\d+)', body)
+          minc = int(m.group(1) or m.group(2)) if m else 0
+
+          notes = []
+          for raw in body.splitlines():
+              line = raw.strip()
+              if not line:
+                  continue
+              if re.match(r'^\[force\]$', line) or re.match(r'^最低版本', line) or re.match(r'^\[min=\d+\]$', line):
+                  continue
+              notes.append(re.sub(r'^[-*]\s*', '', line))
+
+          apk = os.environ['APK']
+          name = os.environ['APKNAME']
+          tag = os.environ['TAG']
+          repo = os.environ['GITHUB_REPOSITORY']
+          size = os.path.getsize(apk)
+          sha = hashlib.sha256(open(apk, 'rb').read()).hexdigest()
+
+          doc = {
+              "versionCode": int(os.environ['VCODE']),
+              "versionName": os.environ['VNAME'],
+              "url": "https://github.com/%s/releases/download/%s/%s" % (repo, tag, name),
+              "notes": notes,
+              "force": force,
+              "minVersionCode": minc,
+              "size": size,
+              "sha256": sha,
+          }
+          open('update.json', 'w', encoding='utf-8').write(json.dumps(doc, ensure_ascii=False, indent=2))
+          print(open('update.json', encoding='utf-8').read())
+          PY
+
+      - name: Upload update.json to the same release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="${{ steps.meta.outputs.tag }}"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" \
-              --title "Seaside $TAG" \
-              --notes "由 GitHub Actions 自动构建并上传 APK 与 update.json。"
+          set -eux
+          if [ "${PRERELEASE}" = "true" ]; then
+            echo "::warning::这个 Release 勾了 Pre-release，App 的「最新版」不会取到它"
           fi
-          gh release upload "$TAG" "out/Seaside-${TAG}.apk" out/update.json --clobber
+          gh release upload "$TAG" update.json --clobber
+          gh release view "$TAG" --json assets -q '.assets[].name'
+
+      - name: Sync version into build.gradle.kts
+        run: |
+          set -eux
+          sed -i "s/versionCode = [0-9]\+/versionCode = ${VCODE}/" app/build.gradle.kts
+          sed -i "s/versionName = \"[^\"]*\"/versionName = \"${VNAME}\"/" app/build.gradle.kts
+          grep -E 'versionCode|versionName' app/build.gradle.kts
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add app/build.gradle.kts
+          if git diff --cached --quiet; then
+            echo "版本没变，跳过提交"
+          else
+            git commit -m "chore: sync version ${VNAME} (${VCODE})"
+            git push origin HEAD:main
+          fi

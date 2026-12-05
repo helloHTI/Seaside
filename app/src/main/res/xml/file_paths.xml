@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- FileProvider 只放行 cacheDir/update 一个目录，下载与手选的 APK 都在这里。 -->
+    <cache-path name="update" path="update/" />
+</paths>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Seaside</string>
+    <string name="tagline">A quiet coast, rendered in motion.</string>
+    <string name="section_today">Today on the coast</string>
+    <string name="filter_all">All shores</string>
+    <string name="filter_calm">Calm</string>
+    <string name="filter_wild">Wild</string>
+    <string name="filter_golden">Golden hour</string>
+    <string name="mode_overview">Overview</string>
+    <string name="mode_gallery">Gallery</string>
+    <string name="card_cta">Open detail</string>
+    <string name="sheet_title">Shore detail</string>
+    <string name="sheet_body_prefix">Conditions:</string>
+    <string name="action_save">Save</string>
+    <string name="action_saved">Saved</string>
+    <string name="snack_saved">Added to your collection.</string>
+    <string name="snack_undo">Undo</string>
+    <string name="dialog_title">About this collection</string>
+    <string name="dialog_body">Six shores, no itinerary. Tap anything; everything here is a demonstration of motion, not of function.</string>
+    <string name="dialog_action">Close</string>
+    <string name="fab_label">Compose a postcard</string>
+    <string name="toggle_haptics">Haptic feedback</string>
+    <string name="slider_label">Motion intensity</string>
+    <string name="credit">Photographs: bundled sample set</string>
+
+    <!-- Supplementary copy for the described controls. -->
+    <string name="showing_note">%1$d of %2$d shown</string>
+    <string name="snack_all_shores">Showing all six shores.</string>
+    <string name="share_title">Share this shore</string>
+    <string name="postcard_hint">Write something to the coast…</string>
+    <string name="postcard_send">Send</string>
+    <string name="snack_postcard">Postcards are not real here.</string>
+    <string name="snack_share_prefix">Share target:</string>
+    <string name="next_shore">Next shore</string>
+    <string name="previous_shore">Previous shore</string>
+    <string name="about_menu">About this collection</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_more">More options</string>
+    <string name="cd_save">Save this shore</string>
+    <string name="cd_share">Share this shore</string>
+
+    <!-- Settings: language and surface style -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_language">Language</string>
+    <string name="language_zh">中文</string>
+    <string name="language_en">English</string>
+    <string name="settings_style">Surface</string>
+    <string name="style_classic">Classic</string>
+    <string name="style_glass">Liquid glass</string>
+    <string name="style_glass_note">Frosted panels with a refracted, specular rim.</string>
+</resources>
+

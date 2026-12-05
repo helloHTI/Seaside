@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Seaside</string>
+    <string name="tagline">一段安静的岸线，用动效渲染。</string>
+    <string name="section_today">今日海岸</string>
+    <string name="filter_all">全部海岸</string>
+    <string name="filter_calm">平静</string>
+    <string name="filter_wild">汹涌</string>
+    <string name="filter_golden">黄金时刻</string>
+    <string name="mode_overview">概览</string>
+    <string name="mode_gallery">图库</string>
+    <string name="card_cta">查看详情</string>
+    <string name="sheet_title">海岸详情</string>
+    <string name="sheet_body_prefix">海况：</string>
+    <string name="action_save">收藏</string>
+    <string name="action_saved">已收藏</string>
+    <string name="snack_saved">已加入你的收藏。</string>
+    <string name="snack_undo">撤销</string>
+    <string name="dialog_title">关于这组海岸</string>
+    <string name="dialog_body">六段海岸，没有行程。点哪里都行；这里的每样东西都是动效的演示，而不是功能的演示。</string>
+    <string name="dialog_action">关闭</string>
+    <string name="fab_label">写一张明信片</string>
+    <string name="toggle_haptics">触感反馈</string>
+    <string name="slider_label">动效强度</string>
+    <string name="credit">照片：内置示例图</string>
+
+    <string name="showing_note">已显示 %1$d / %2$d</string>
+    <string name="snack_all_shores">正在显示全部六段海岸。</string>
+    <string name="share_title">分享这段海岸</string>
+    <string name="postcard_hint">给海岸写点什么…</string>
+    <string name="postcard_send">寄出</string>
+    <string name="snack_postcard">这里的明信片寄不出去。</string>
+    <string name="snack_share_prefix">分享到：</string>
+    <string name="next_shore">下一段海岸</string>
+    <string name="previous_shore">上一段海岸</string>
+    <string name="about_menu">关于这组海岸</string>
+    <string name="cd_back">返回</string>
+    <string name="cd_more">更多选项</string>
+    <string name="cd_save">收藏这段海岸</string>
+    <string name="cd_share">分享这段海岸</string>
+
+    <!-- 设置：语言与界面风格 -->
+    <string name="settings_title">设置</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_language">语言</string>
+    <string name="language_zh">中文</string>
+    <string name="language_en">English</string>
+    <string name="settings_style">界面风格</string>
+    <string name="style_classic">经典</string>
+    <string name="style_glass">液态玻璃</string>
+    <string name="style_glass_note">半透明磨砂面板，带折射高光边缘。</string>
+</resources>

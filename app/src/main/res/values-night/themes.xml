@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same contract as the light theme: bars are transparent and unpainted. -->
+    <style name="Theme.Seaside" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/seaside_window_bg</item>
+        <item name="android:colorBackground">@color/seaside_window_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

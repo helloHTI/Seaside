@@ -1,0 +1,14 @@
+{
+  "versionCode": 28,
+  "versionName": "2.8",
+  "url": "https://github.com/你的用户名/Seaside/releases/download/v2.8/app-debug.apk",
+  "notes": [
+    "设置里补了「检查更新」，能直接装本机 APK",
+    "明信片关闭改成滑到底再关",
+    "修了首次体检分数乱跳"
+  ],
+  "force": false,
+  "minVersionCode": 0,
+  "size": 18512489,
+  "sha256": ""
+}

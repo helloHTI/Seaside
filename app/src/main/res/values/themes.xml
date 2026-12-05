@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      No android:statusBarColor / android:navigationBarColor here on purpose
+      (N-4): system bars are transparent and owned by enableEdgeToEdge(), and
+      the app must never paint them. Only the window background and icon
+      appearance are declared.
+    -->
+    <style name="Theme.Seaside" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/seaside_window_bg</item>
+        <item name="android:colorBackground">@color/seaside_window_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

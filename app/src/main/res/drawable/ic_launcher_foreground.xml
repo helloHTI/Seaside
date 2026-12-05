@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Sun: the warm light the coast is built around. -->
+    <path
+        android:fillColor="#FFF6DFC0"
+        android:pathData="M70,33 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+
+    <!-- Three breaking waves, front-lit, layered back to front. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#41FFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M24,50 C33,42 41,42 50,50 C59,58 67,58 78,50 C82,47 85,46 88,47" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#8CFFFFFF"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round"
+        android:pathData="M22,62 C31,54 39,54 48,62 C57,70 65,70 74,62 C79,58 83,57 87,59" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:pathData="M20,75 C30,66 38,66 47,74 C56,82 64,82 73,74 C78,70 84,69 89,71" />
+
+    <!-- Foam dots, the only decoration. -->
+    <path
+        android:fillColor="#66FFFFFF"
+        android:pathData="M34,86 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <path
+        android:fillColor="#4DFFFFFF"
+        android:pathData="M50,89 m-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+</vector>

@@ -20,12 +20,17 @@ jobs:
           distribution: zulu
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Install SDK platform 35
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Ensure SDK platform 35
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "SDK=$SDK"
+          ls "$SDK/platforms" || true
+          ls "$SDK/build-tools" || true
+          if [ ! -d "$SDK/platforms/android-35" ]; then
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" || true
+          fi
 
       - name: Patch build config for CI
         run: |
@@ -38,6 +43,8 @@ jobs:
           cat settings.gradle.kts
 
       - name: Build debug APK
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.internal.http.socketTimeout=180000 -Dorg.gradle.internal.http.connectionTimeout=180000"
         run: |
           set -o pipefail
           ./gradlew assembleDebug --console=plain --no-daemon --stacktrace 2>&1 | tee build.log
@@ -48,8 +55,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -f build.log ]; then L=build.log; else echo "no build.log" > ci-error.log; L=ci-error.log; fi
-          TAG="${GITHUB_REF_NAME:-v2.8}"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Seaside $TAG" --notes "CI"
+          TAG="ci-logs"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "CI 日志" --notes "自动上传的构建日志" --prerelease
           gh release upload "$TAG" "$L" --clobber || true
 
       - name: Name the APK and work out version

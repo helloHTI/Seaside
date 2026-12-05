@@ -63,19 +63,24 @@ jobs:
         id: meta
         run: |
           set -eux
+          VCODE=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts | head -1)
+          VNAME=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts | head -1)
           if [[ "${GITHUB_REF_NAME}" == v* ]]; then
-            VERSION="${GITHUB_REF_NAME#v}"
+            TAG="${GITHUB_REF_NAME}"
+            if [ "$TAG" != "v${VNAME}" ]; then
+              echo "::error::tag $TAG 与 versionName $VNAME 不一致，先把版本号改好再打 tag"
+              exit 1
+            fi
           else
-            VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+            TAG="v${VNAME}"
           fi
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk "out/Seaside-v${VERSION}.apk"
-          SIZE=$(stat -c%s "out/Seaside-v${VERSION}.apk")
-          SHA=$(sha256sum "out/Seaside-v${VERSION}.apk" | cut -d' ' -f1)
-          CODE=$(python3 -c "import sys;p=sys.argv[1].split('.');print(int(p[0])*100+int(p[1])*10+(int(p[2]) if len(p)>2 else 0))" "$VERSION")
-          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          cp app/build/outputs/apk/debug/app-debug.apk "out/Seaside-${TAG}.apk"
+          SIZE=$(stat -c%s "out/Seaside-${TAG}.apk")
+          SHA=$(sha256sum "out/Seaside-${TAG}.apk" | cut -d' ' -f1)
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VNAME" >> "$GITHUB_OUTPUT"
+          echo "code=$VCODE" >> "$GITHUB_OUTPUT"
           echo "size=$SIZE" >> "$GITHUB_OUTPUT"
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 

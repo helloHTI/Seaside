@@ -61,7 +61,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            "out/Seaside-${GITHUB_REF_NAME}.apk" out/update.json \
-            --title "Seaside ${GITHUB_REF_NAME}" \
-            --notes "由 GitHub Actions 自动构建并上传 APK 与 update.json。"
+          if ! gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release create "${GITHUB_REF_NAME}" \
+              --title "Seaside ${GITHUB_REF_NAME}" \
+              --notes "由 GitHub Actions 自动构建并上传 APK 与 update.json。"
+          fi
+          gh release upload "${GITHUB_REF_NAME}" "out/Seaside-${GITHUB_REF_NAME}.apk" out/update.json --clobber

@@ -62,13 +62,18 @@ jobs:
       - name: Name the APK and work out version
         id: meta
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          VERSION="${TAG#v}"
+          set -eux
+          if [[ "${GITHUB_REF_NAME}" == v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          fi
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk "out/Seaside-${TAG}.apk"
-          SIZE=$(stat -c%s "out/Seaside-${TAG}.apk")
-          SHA=$(sha256sum "out/Seaside-${TAG}.apk" | cut -d' ' -f1)
+          cp app/build/outputs/apk/debug/app-debug.apk "out/Seaside-v${VERSION}.apk"
+          SIZE=$(stat -c%s "out/Seaside-v${VERSION}.apk")
+          SHA=$(sha256sum "out/Seaside-v${VERSION}.apk" | cut -d' ' -f1)
           CODE=$(python3 -c "import sys;p=sys.argv[1].split('.');print(int(p[0])*100+int(p[1])*10+(int(p[2]) if len(p)>2 else 0))" "$VERSION")
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "size=$SIZE" >> "$GITHUB_OUTPUT"
@@ -76,11 +81,12 @@ jobs:
 
       - name: Write update.json
         run: |
+          TAG="${{ steps.meta.outputs.tag }}"
           cat > out/update.json <<EOF
           {
             "versionCode": ${{ steps.meta.outputs.code }},
             "versionName": "${{ steps.meta.outputs.version }}",
-            "url": "https://github.com/${{ github.repository }}/releases/download/${GITHUB_REF_NAME}/Seaside-${GITHUB_REF_NAME}.apk",
+            "url": "https://github.com/${{ github.repository }}/releases/download/${TAG}/Seaside-${TAG}.apk",
             "notes": [
               $(git log -1 --pretty=%s | sed 's/["\\]/\\&/g' | sed 's/^/"/;s/$/"/')
             ],
@@ -90,14 +96,16 @@ jobs:
             "sha256": "${{ steps.meta.outputs.sha }}"
           }
           EOF
+          cat out/update.json
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if ! gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release create "${GITHUB_REF_NAME}" \
-              --title "Seaside ${GITHUB_REF_NAME}" \
+          TAG="${{ steps.meta.outputs.tag }}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "Seaside $TAG" \
               --notes "由 GitHub Actions 自动构建并上传 APK 与 update.json。"
           fi
-          gh release upload "${GITHUB_REF_NAME}" "out/Seaside-${GITHUB_REF_NAME}.apk" out/update.json --clobber
+          gh release upload "$TAG" "out/Seaside-${TAG}.apk" out/update.json --clobber

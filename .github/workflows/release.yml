@@ -29,17 +29,28 @@ jobs:
 
       - name: Patch build config for CI
         run: |
+          set -x
           sed -i 's#mirrors.cloud.tencent.com/gradle/#services.gradle.org/distributions/#g' gradle/wrapper/gradle-wrapper.properties
           sed -i '/seabuild/d' settings.gradle.kts
           sed -i '/include(":benchmark")/d' settings.gradle.kts
           chmod +x gradlew
-          echo "---- wrapper ----"
           cat gradle/wrapper/gradle-wrapper.properties
-          echo "---- settings ----"
           cat settings.gradle.kts
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --console=plain --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --console=plain --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Save failure log to release
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f build.log ]; then L=build.log; else echo "no build.log" > ci-error.log; L=ci-error.log; fi
+          TAG="${GITHUB_REF_NAME:-v2.8}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Seaside $TAG" --notes "CI"
+          gh release upload "$TAG" "$L" --clobber || true
 
       - name: Name the APK and work out version
         id: meta

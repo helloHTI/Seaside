@@ -20,10 +20,26 @@ jobs:
           distribution: zulu
           java-version: '17'
 
+      - uses: android-actions/setup-android@v3
+
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Install SDK platform 35
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Patch build config for CI
+        run: |
+          sed -i 's#mirrors.cloud.tencent.com/gradle/#services.gradle.org/distributions/#g' gradle/wrapper/gradle-wrapper.properties
+          sed -i '/seabuild/d' settings.gradle.kts
+          sed -i '/include(":benchmark")/d' settings.gradle.kts
+          chmod +x gradlew
+          echo "---- wrapper ----"
+          cat gradle/wrapper/gradle-wrapper.properties
+          echo "---- settings ----"
+          cat settings.gradle.kts
+
       - name: Build debug APK
-        run: chmod +x gradlew && ./gradlew assembleDebug --console=plain
+        run: ./gradlew assembleDebug --console=plain --no-daemon --stacktrace
 
       - name: Name the APK and work out version
         id: meta

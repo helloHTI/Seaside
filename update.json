@@ -1,0 +1,15 @@
+{
+  "versionCode": 61,
+  "versionName": "5.3",
+  "url": "https://github.com/helloHTI/Seaside/releases/download/v5.3/Seaside-v5.3-debug.apk",
+  "notes": [
+    "服务器面板的数据卡不再有右上角三点按钮，整张卡按住就能出菜单：卡片菜单、刷新数据。",
+    "首页新闻卡也能按住：看详情、复制标题、去作者主页。",
+    "到这版为止行内的小按钮全部清理干净，没有剩下的了。",
+    "长按菜单的圆角收放、背景压暗、模糊强度都按手感再调了一轮，撑开和缩回更顺。"
+  ],
+  "force": false,
+  "minVersionCode": 0,
+  "size": 19161161,
+  "sha256": "F435593ADA3B44D90BE71CD74152DAE3DF091CF276867ABC81E29D5CE75C88A6"
+}

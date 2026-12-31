@@ -116,11 +116,13 @@ server/                  server.js 与 ops/ 自愈包
 
 ## 九、文档
 
-- `CHANGELOG-v1.2.md` … `v2.0.md`：早期展示项目阶段的记录。
+- `README.md`：本文件，对应当前 5.3。
 - `CHANGELOG-v5.3.md`：当前版本说明（长按玻璃菜单全量接入）。
-- `docs/legacy/README-old.md`：旧版 README 留档（1.x 展示项目时期，内容已过期，只看历史）。
+- `docs/legacy/`：早期内容全部留档，带 `INDEX.md` 索引：
+  - `README-old.md`（1.x 英文旧版 README）
+  - `DEMO.md`（早期真机演示脚本与实测）
+  - `CHANGELOG-v1.2.md` / `v1.3.md` / `v1.4.md` / `v2.0.md`（展示项目阶段记录）
 - `GITHUB-UPDATE.md`、`update.example.json`：App 内更新检查的格式与用法。
-- `DEMO.md`：早期真机实测数据。
 
 ## 十、已知
 
